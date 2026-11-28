@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "lonefox.omaearth",
+  "name": "OmaEarth",
+  "version": "3.0.0",
+  "author": "lonefox",
+  "license": "MIT",
+  "description": "A 3D globe and live atlas for the Omarchy shell, drawn in your theme colours. Spin, tilt and dive to street level, search 180,000+ places offline, and watch live quakes, flights, spacecraft, storms and more.",
+  "keywords": ["globe", "earth", "map", "atlas", "geography", "search", "world", "weather", "aurora"],
+  "kinds": ["overlay", "bar-widget"],
+  "entryPoints": {
+    "overlay": "OmaEarth.qml",
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "OmaEarth",
+    "description": "Opens the 3D globe",
+    "category": "Info",
+    "allowMultiple": false,
+    "defaultSection": "center"
+  }
+}
