@@ -811,11 +811,15 @@ def main():
         payload.update(extra)
         res = json.dumps(payload)
         os.makedirs(CACHE, exist_ok=True)
+        incoming = len(res.encode("utf-8"))
+        cache_control.prepare_write(incoming, replace=path)
         tmp = path + ".tmp"
-        with open(tmp, "w") as fh:
-            fh.write(res)
-        os.replace(tmp, path)
-        cache_control.maintain()
+        try:
+            with open(tmp, "w") as fh:
+                fh.write(res)
+            os.replace(tmp, path)
+        finally:
+            cache_control.release_write(incoming)
         print(res)
     except Exception as e:
         print(json.dumps({"layer": layer, "ok": False, "error": clean_str(e, 200), "items": []}))

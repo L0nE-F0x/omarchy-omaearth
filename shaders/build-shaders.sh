@@ -5,6 +5,7 @@
 #   - 330 and 300 es serve the Omarchy shell's GL 4.6 context
 #   - 120 (with EXT_gpu_shader4 + ARB_shader_texture_lod, emitted by SPIRV-Cross)
 #     serves contexts that report GL 2.x
+# Fails closed if qsb is missing or is not exactly version 6.12.0.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -19,8 +20,9 @@ fi
 
 version="$("$QSB" --version 2>/dev/null | head -n1 || true)"
 if [ "$version" != "qsb 6.12.0" ]; then
-  echo "warning: expected 'qsb 6.12.0', got '${version:-unknown}'." >&2
-  echo "The shipped SHA-256 digests in SHA256SUMS are for qsb 6.12.0; other versions may not match." >&2
+  echo "error: expected 'qsb 6.12.0', got '${version:-unknown}'." >&2
+  echo "Refusing to build: SHA256SUMS is valid only for qsb 6.12.0." >&2
+  exit 1
 fi
 
 for f in globe.frag stars.frag; do

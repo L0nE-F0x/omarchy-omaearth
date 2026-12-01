@@ -1,0 +1,45 @@
+name: Verify shaders
+
+on:
+  push:
+    paths:
+      - "shaders/**"
+      - ".github/workflows/verify-shaders.yml"
+  pull_request:
+    paths:
+      - "shaders/**"
+      - ".github/workflows/verify-shaders.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+
+jobs:
+  rebuild-and-verify:
+    name: Rebuild .qsb from reviewed GLSL
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Rebuild with pinned qsb 6.12.0 and require matching digests
+        run: |
+          set -euo pipefail
+          docker run --rm --volume "$GITHUB_WORKSPACE":/src --workdir /src archlinux:base-devel \
+            bash -lc '
+              set -euo pipefail
+              pacman-key --init
+              pacman-key --populate archlinux
+              shaders/install-pinned-qsb.sh
+              shaders/verify-shaders.sh --rebuild
+            '
+
+      - name: Attest shipped shader binaries
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            shaders/globe.frag.qsb
+            shaders/stars.frag.qsb

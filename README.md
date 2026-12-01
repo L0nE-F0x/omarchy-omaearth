@@ -138,10 +138,11 @@ data/             offline rasters, place index, overlays
 
 The globe and star field run from `shaders/globe.frag.qsb` and
 `shaders/stars.frag.qsb`, compiled from the adjacent `.frag` sources with
-Qt Shader Baker. The pin, exact command, and SHA-256 digests are in
-[`shaders/PROVENANCE.md`](shaders/PROVENANCE.md). To check the shipped
-binaries: `shaders/verify-shaders.sh`. To rebuild with the pinned tool:
-`shaders/build-shaders.sh`.
+Qt Shader Baker 6.12.0. The pin, exact command, SHA-256 digests, and CI
+rebuild are in [`shaders/PROVENANCE.md`](shaders/PROVENANCE.md).
+`shaders/verify-shaders.sh --rebuild` rebuilds from the reviewed GLSL with
+the pinned tool and fails if the version or digests do not match. The same
+check runs in GitHub Actions.
 
 ## Credits and license
 

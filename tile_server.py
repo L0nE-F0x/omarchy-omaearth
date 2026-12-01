@@ -115,9 +115,12 @@ def cached_fetch(key: str, cache_path: pathlib.Path, url: str, max_bytes: int, i
             cache_path.parent.mkdir(parents=True, exist_ok=True)
             tmp = cache_path.with_name(f".{cache_path.name}.{os.getpid()}.{threading.get_ident()}.tmp")
             try:
-                tmp.write_bytes(data)
-                tmp.replace(cache_path)
-                cache_control.maintain()
+                cache_control.prepare_write(len(data), replace=cache_path)
+                try:
+                    tmp.write_bytes(data)
+                    tmp.replace(cache_path)
+                finally:
+                    cache_control.release_write(len(data))
             except OSError:
                 tmp.unlink(missing_ok=True)
         else:
