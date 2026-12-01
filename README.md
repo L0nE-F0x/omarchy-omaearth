@@ -111,10 +111,13 @@ feature you are using, straight from your machine to the services in
 tiles, Nominatim, Wikipedia, Open-Meteo, USGS, NASA EONET, GDACS, NOAA,
 CelesTrak, adsb.lol / OpenSky and GDELT. Tiles and thumbnails go through a
 small proxy bound to `127.0.0.1` on a random port, started with the globe and
-stopped with it. Files it writes: tile cache in `~/.cache/omarchy-omaearth/`,
-state (home, bookmarks, recents) in `~/.local/state/omarchy-omaearth/`, and
-snapshots in `~/Pictures/`. It reads `~/.config/omarchy/shell.json` to show
-your world-clock cities and never modifies it.
+stopped with it. Files it writes: tile, thumbnail, weather, enrichment, and
+live-feed cache in `~/.cache/omarchy-omaearth/` (capped at 256 MiB; oldest
+entries are evicted first, leftover temp files and feed JSON older than 48
+hours are removed on startup), state (home, bookmarks, recents) in
+`~/.local/state/omarchy-omaearth/`, and snapshots in `~/Pictures/`. It reads
+`~/.config/omarchy/shell.json` to show your world-clock cities and never
+modifies it.
 
 ## Files
 
@@ -126,9 +129,19 @@ EarthView.qml     the globe UI, search, cards, layers
 GlobeView.qml     GPU globe and tile pyramid
 feeds.py          live feeds, weather, Wikipedia enrichment (stdlib only)
 tile_server.py    localhost tile and thumbnail cache proxy
-shaders/          globe and star field shaders (GLSL source and compiled .qsb)
+cache_control.py  shared 256 MiB cache budget, LRU eviction, startup cleanup
+shaders/          globe and star field GLSL, compiled .qsb, build and checksums
 data/             offline rasters, place index, overlays
 ```
+
+## Shaders
+
+The globe and star field run from `shaders/globe.frag.qsb` and
+`shaders/stars.frag.qsb`, compiled from the adjacent `.frag` sources with
+Qt Shader Baker. The pin, exact command, and SHA-256 digests are in
+[`shaders/PROVENANCE.md`](shaders/PROVENANCE.md). To check the shipped
+binaries: `shaders/verify-shaders.sh`. To rebuild with the pinned tool:
+`shaders/build-shaders.sh`.
 
 ## Credits and license
 

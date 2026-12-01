@@ -13,8 +13,10 @@ from concurrent.futures import ThreadPoolExecutor
 import csv, hashlib, io, json, math, os, re, sys, time, urllib.request, urllib.parse, zipfile
 from datetime import datetime, timedelta, timezone
 
+import cache_control
+
 UA = "OmaEarth/3.0 (Omarchy shell 3D globe; https://omarchy.org)"
-CACHE = os.path.expanduser("~/.cache/omarchy-omaearth")
+CACHE = str(cache_control.CACHE_ROOT)
 TTL = {
     "quakes": 240, "quakes_week": 600, "iss": 8, "eonet": 540,
     "gdacs": 540, "aurora": 300, "conflict": 840, "flights": 20,
@@ -764,6 +766,7 @@ LAYERS = {
 
 
 def main():
+    cache_control.maintain(startup=True)
     args = [a for a in sys.argv[1:] if a != "--no-cache"]
     no_cache = "--no-cache" in sys.argv[1:]
     if not args:
@@ -812,6 +815,7 @@ def main():
         with open(tmp, "w") as fh:
             fh.write(res)
         os.replace(tmp, path)
+        cache_control.maintain()
         print(res)
     except Exception as e:
         print(json.dumps({"layer": layer, "ok": False, "error": clean_str(e, 200), "items": []}))

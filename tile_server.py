@@ -15,7 +15,9 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-CACHE_ROOT = pathlib.Path(os.environ.get("XDG_CACHE_HOME", pathlib.Path.home() / ".cache")) / "omarchy-omaearth"
+import cache_control
+
+CACHE_ROOT = cache_control.CACHE_ROOT
 TILE_CACHE = CACHE_ROOT / "tiles"
 THUMB_CACHE = CACHE_ROOT / "thumbs"
 USER_AGENT = "OmaEarth/3.0 (Omarchy desktop 3D globe; https://omarchy.org)"
@@ -82,6 +84,7 @@ def cached_fetch(key: str, cache_path: pathlib.Path, url: str, max_bytes: int, i
         if cache_path.is_file() and cache_path.stat().st_size > 16:
             data = cache_path.read_bytes()
             if detect_mime(data):
+                cache_control.touch_hit(cache_path)
                 return data
     except OSError:
         pass
@@ -114,6 +117,7 @@ def cached_fetch(key: str, cache_path: pathlib.Path, url: str, max_bytes: int, i
             try:
                 tmp.write_bytes(data)
                 tmp.replace(cache_path)
+                cache_control.maintain()
             except OSError:
                 tmp.unlink(missing_ok=True)
         else:
@@ -253,6 +257,7 @@ def start_ppid_watchdog(server: http.server.HTTPServer, parent_pid: int) -> None
 def main() -> int:
     TILE_CACHE.mkdir(parents=True, exist_ok=True)
     THUMB_CACHE.mkdir(parents=True, exist_ok=True)
+    cache_control.maintain(startup=True)
 
     server = ReusableThreadingServer(("127.0.0.1", 0), ProxyHandler)
     port = server.server_address[1]
